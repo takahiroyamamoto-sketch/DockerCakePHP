@@ -1,6 +1,9 @@
 # PHP 8.3のFPMイメージをベースとして使用
 FROM php:8.3-fpm-alpine
 
+# Alpine Linuxのミラーを変更（ネットワーク問題の回避）
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.alpinelinux.org/g' /etc/apk/repositories
+
 # システムパッケージとPHP拡張機能をインストール
 RUN apk update && apk add --no-cache \
     git \
@@ -9,7 +12,7 @@ RUN apk update && apk add --no-cache \
     oniguruma-dev \
     libxml2-dev \
     build-base \
-    php83-dev \
+    autoconf \
     # ICUライブラリをインストール
     icu-dev \
     # PHP拡張機能のインストール
@@ -19,9 +22,10 @@ RUN apk update && apk add --no-cache \
     xml \
     intl \
     # PECL拡張機能のインストール
-    && pecl install -o -f redis \
-    && rm -rf /tmp/pear \
-    && docker-php-ext-enable redis
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    # クリーンアップ
+    && rm -rf /var/cache/apk/* /tmp/*
 
 # Composerをインストール
 COPY composer.phar /usr/local/bin/composer
